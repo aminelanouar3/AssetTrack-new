@@ -137,6 +137,39 @@ const getEquipmentStatistics = async (req, res) => {
 };
 
 
+const getEquipmentAssignments = async (req, res) => {
+  try {
+    const result = await equipmentService.getEquipmentAssignments(
+      req.query.page,
+      req.query.limit
+    );
+
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(500).json({
+      message: "Unable to retrieve equipment assignments",
+      error: error.message
+    });
+  }
+};
+
+
+const getEquipmentAssignmentStatistics = async (req, res) => {
+  try {
+    const statistics =
+      await equipmentService.getEquipmentAssignmentStatistics();
+
+    return res.status(200).json(statistics);
+  } catch (error) {
+    return res.status(500).json({
+      message: "Unable to retrieve assignment statistics",
+      error: error.message
+    });
+  }
+};
+
+
+
 module.exports = {
   createEquipment,
   getEquipment,
@@ -145,5 +178,7 @@ module.exports = {
   deleteEquipment,
   assignEquipment,
   returnEquipment,
-  getEquipmentStatistics
+  getEquipmentStatistics,
+  getEquipmentAssignments,
+  getEquipmentAssignmentStatistics
 };

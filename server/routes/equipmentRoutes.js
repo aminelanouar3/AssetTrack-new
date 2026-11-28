@@ -10,7 +10,9 @@ const {
   deleteEquipment,
   assignEquipment,
   returnEquipment,
-  getEquipmentStatistics
+  getEquipmentStatistics,
+  getEquipmentAssignments,
+  getEquipmentAssignmentStatistics
 } = require("../controllers/equipmentController");
 
 const { protect, authorize } = require("../middleware/authMiddleware");
@@ -23,7 +25,8 @@ router.route("/")
 
 router.get("/search", getEquipment);
 router.get("/statistics", getEquipmentStatistics);
-
+router.get("/assignments", getEquipmentAssignments);
+router.get("/assignments/statistics", getEquipmentAssignmentStatistics);
 router.route("/:id")
   .get(getEquipmentById)
   .put(updateEquipment)

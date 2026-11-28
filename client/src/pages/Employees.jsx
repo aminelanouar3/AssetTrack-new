@@ -6,6 +6,7 @@ import {
   LoaderCircle
 } from "lucide-react";
 import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import "./Equipment.css";
 
 const EMPTY_FORM = {
@@ -24,9 +25,11 @@ const DEFAULT_PAGINATION = {
 };
 
 export default function Employees() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
-
   const [pagination, setPagination] = useState(DEFAULT_PAGINATION);
 
   const [filters, setFilters] = useState({
@@ -45,7 +48,6 @@ export default function Employees() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Charger tous les départements de la base de données
   const loadDepartments = useCallback(async () => {
     try {
       const firstResponse = await api.get("/employees", {
@@ -57,7 +59,6 @@ export default function Employees() {
 
       let allEmployees = [...firstEmployees];
 
-      // Récupérer les autres pages si nécessaire
       if (totalPages > 1) {
         const remainingRequests = [];
 
@@ -93,7 +94,6 @@ export default function Employees() {
     }
   }, []);
 
-  // Charger les employés avec recherche et filtres
   const loadEmployees = useCallback(async (page = 1) => {
     setLoading(true);
     setError("");
@@ -140,6 +140,8 @@ export default function Employees() {
   };
 
   const openCreate = () => {
+    if (!isAdmin) return;
+
     setEditingId(null);
     setForm(EMPTY_FORM);
     setError("");
@@ -147,6 +149,8 @@ export default function Employees() {
   };
 
   const openEdit = (employee) => {
+    if (!isAdmin) return;
+
     setEditingId(employee._id);
 
     setForm({
@@ -187,6 +191,9 @@ export default function Employees() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (!isAdmin) return;
+
     setSaving(true);
     setError("");
 
@@ -232,6 +239,8 @@ export default function Employees() {
   };
 
   const handleDelete = async (employee) => {
+    if (!isAdmin) return;
+
     if (!window.confirm(
       `Voulez-vous vraiment supprimer ${employee.firstName} ${employee.lastName} ?`
     )) {
@@ -276,17 +285,21 @@ export default function Employees() {
           </span>
           <h1>Employés</h1>
           <p>
-            Gérez les employés et leurs informations professionnelles.
+            {isAdmin
+              ? "Gérez les employés et leurs informations professionnelles."
+              : "Consultez les employés et leurs informations professionnelles."}
           </p>
         </div>
 
-        <button
-          className="equipment-primary-btn"
-          onClick={openCreate}
-        >
-          <Plus size={18} />
-          Ajouter un employé
-        </button>
+        {isAdmin && (
+          <button
+            className="equipment-primary-btn"
+            onClick={openCreate}
+          >
+            <Plus size={18} />
+            Ajouter un employé
+          </button>
+        )}
       </div>
 
       <div className="equipment-summary">
@@ -344,7 +357,10 @@ export default function Employees() {
 
         <button
           className="equipment-icon-btn"
-          onClick={() => loadEmployees(1)}
+          onClick={() => {
+            loadEmployees(1);
+            loadDepartments();
+          }}
           title="Actualiser"
         >
           <RefreshCw size={18} />
@@ -372,7 +388,9 @@ export default function Employees() {
             <Users size={35} />
             <strong>Aucun employé trouvé</strong>
             <span>
-              Modifiez vos filtres ou ajoutez un employé.
+              {isAdmin
+                ? "Modifiez vos filtres ou ajoutez un employé."
+                : "Modifiez vos filtres pour trouver un employé."}
             </span>
           </div>
         ) : (
@@ -419,20 +437,24 @@ export default function Employees() {
                             <Eye size={17} />
                           </button>
 
-                          <button
-                            title="Modifier"
-                            onClick={() => openEdit(employee)}
-                          >
-                            <Pencil size={17} />
-                          </button>
+                          {isAdmin && (
+                            <>
+                              <button
+                                title="Modifier"
+                                onClick={() => openEdit(employee)}
+                              >
+                                <Pencil size={17} />
+                              </button>
 
-                          <button
-                            className="equipment-delete-action"
-                            title="Supprimer"
-                            onClick={() => handleDelete(employee)}
-                          >
-                            <Trash2 size={17} />
-                          </button>
+                              <button
+                                className="equipment-delete-action"
+                                title="Supprimer"
+                                onClick={() => handleDelete(employee)}
+                              >
+                                <Trash2 size={17} />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -466,7 +488,7 @@ export default function Employees() {
         )}
       </div>
 
-      {modal === "form" && (
+      {modal === "form" && isAdmin && (
         <div
           className="equipment-modal-overlay"
           onClick={closeModal}
@@ -633,13 +655,15 @@ export default function Employees() {
                 Fermer
               </button>
 
-              <button
-                className="equipment-primary-btn"
-                onClick={() => openEdit(selectedEmployee)}
-              >
-                <Pencil size={16} />
-                Modifier
-              </button>
+              {isAdmin && (
+                <button
+                  className="equipment-primary-btn"
+                  onClick={() => openEdit(selectedEmployee)}
+                >
+                  <Pencil size={16} />
+                  Modifier
+                </button>
+              )}
             </div>
           </div>
         </div>

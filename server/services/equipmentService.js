@@ -334,6 +334,137 @@ const getEquipmentStatistics = async () => {
 };
 
 
+const getEquipmentAssignments = async (page = 1, limit = 10) => {
+  page = Math.max(1, Number(page) || 1);
+  limit = Math.min(100, Math.max(1, Number(limit) || 10));
+
+  const pipeline = [
+    {
+      $match: {
+        "assignmentHistory.0": { $exists: true }
+      }
+    },
+    { $unwind: "$assignmentHistory" },
+    {
+      $lookup: {
+        from: "employees",
+        localField: "assignmentHistory.employeeId",
+        foreignField: "_id",
+        as: "employee"
+      }
+    },
+    {
+      $unwind: {
+        path: "$employee",
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    { $sort: { "assignmentHistory.assignedAt": -1 } },
+    {
+      $facet: {
+        assignments: [
+          { $skip: (page - 1) * limit },
+          { $limit: limit },
+          {
+            $project: {
+              _id: "$assignmentHistory._id",
+              equipment: {
+                _id: "$_id",
+                name: "$name",
+                serialNumber: "$serialNumber",
+                brand: "$brand",
+                model: "$model"
+              },
+              employee: {
+                _id: "$employee._id",
+                matricule: "$employee.matricule",
+                firstName: "$employee.firstName",
+                lastName: "$employee.lastName"
+              },
+              assignedAt: "$assignmentHistory.assignedAt",
+              returnedAt: "$assignmentHistory.returnedAt",
+              notes: "$assignmentHistory.notes",
+              status: {
+                $cond: [
+                  { $ifNull: ["$assignmentHistory.returnedAt", false] },
+                  "Returned",
+                  "In Progress"
+                ]
+              }
+            }
+          }
+        ],
+        metadata: [
+          { $count: "total" }
+        ]
+      }
+    }
+  ];
+
+  const result = await Equipment.aggregate(pipeline);
+
+  const assignments = result[0]?.assignments || [];
+  const total = result[0]?.metadata[0]?.total || 0;
+
+  return {
+    assignments,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit)
+    }
+  };
+};
+
+
+const getEquipmentAssignmentStatistics = async () => {
+  const result = await Equipment.aggregate([
+    {
+      $unwind: "$assignmentHistory"
+    },
+    {
+      $group: {
+        _id: null,
+        total: { $sum: 1 },
+        inProgress: {
+          $sum: {
+            $cond: [
+              { $eq: [{ $ifNull: ["$assignmentHistory.returnedAt", null] }, null] },
+              1,
+              0
+            ]
+          }
+        },
+        returned: {
+          $sum: {
+            $cond: [
+              { $ne: [{ $ifNull: ["$assignmentHistory.returnedAt", null] }, null] },
+              1,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      $project: {
+        _id: 0,
+        total: 1,
+        inProgress: 1,
+        returned: 1
+      }
+    }
+  ]);
+
+  return result[0] || {
+    total: 0,
+    inProgress: 0,
+    returned: 0
+  };
+};
+
+
 module.exports = {
   EquipmentServiceError,
   createEquipment,
@@ -343,5 +474,7 @@ module.exports = {
   deleteEquipment,
   assignEquipment,
   returnEquipment,
-  getEquipmentStatistics
+  getEquipmentStatistics,
+  getEquipmentAssignments,
+  getEquipmentAssignmentStatistics
 };

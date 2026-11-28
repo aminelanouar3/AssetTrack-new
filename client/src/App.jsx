@@ -7,14 +7,11 @@ import {
   Wrench,
   ClipboardList,
   UserCog,
-  Search,
-  Bell,
   Menu,
   ChevronDown,
   Package,
   ArrowUpRight,
   Activity,
-  Settings,
   LogOut,
   RefreshCw,
   Wallet,
@@ -141,11 +138,6 @@ function App() {
         </div>
 
         <div className="sidebar-bottom">
-          <button className="nav-item">
-            <Settings size={19} />
-            <span>Paramètres</span>
-          </button>
-
           <button className="nav-item logout" onClick={logout}>
             <LogOut size={19} />
             <span>Déconnexion</span>
@@ -178,16 +170,7 @@ function App() {
               <h1>{activePage}</h1>
             </div>
           </div>
-
           <div className="topbar-actions">
-            <div className="search-box">
-              <Search size={18} />
-              <input placeholder="Rechercher..." />
-              <kbd>⌘ K</kbd>
-            </div>
-            <button className="notification-button">
-              <Bell size={19} />
-            </button>
             <div className="topbar-avatar">{initials || "U"}</div>
           </div>
         </header>
