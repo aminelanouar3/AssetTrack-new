@@ -3,7 +3,7 @@ import {
   LayoutDashboard,
   Monitor,
   Tags,
-  Users,
+  UsersRound,
   Wrench,
   ClipboardList,
   UserCog,
@@ -43,13 +43,16 @@ import Login from "./pages/Login";
 import Employees from "./pages/Employees";
 import Maintenance from "./pages/Maintenance";
 import Equipment from "./pages/Equipment";
+import Assignments from "./pages/Assignments";
+import Categories from "./pages/Categories";
+import Users from "./pages/Users";
 import "./App.css";
 
 const navigation = [
   { label: "Dashboard", icon: LayoutDashboard },
   { label: "Équipements", icon: Monitor },
   { label: "Catégories", icon: Tags },
-  { label: "Employés", icon: Users },
+  { label: "Employés", icon: UsersRound },
   { label: "Affectations", icon: ClipboardList },
   { label: "Maintenances", icon: Wrench },
   { label: "Utilisateurs", icon: UserCog, adminOnly: true },
@@ -194,10 +197,16 @@ function App() {
             <Dashboard />
           ) : activePage === "Équipements" ? (
             <Equipment />
+          ) : activePage === "Catégories" ? (
+            <Categories />
           ) : activePage === "Employés" ? (
             <Employees />
           ) : activePage === "Maintenances" ? (
             <Maintenance />
+          ) : activePage === "Affectations" ? (
+            <Assignments />
+          ) : activePage === "Utilisateurs" ? (
+            <Users />
           ) : (
             <ModulePlaceholder page={activePage} />
           )}
@@ -295,7 +304,7 @@ function Dashboard() {
       title: "Équipements affectés",
       value: formatNumber(getEquipmentCount("Assigned")),
       description: "En cours d'utilisation",
-      icon: Users,
+      icon: UsersRound,
       color: "purple",
     },
     {

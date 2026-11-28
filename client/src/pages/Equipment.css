@@ -840,3 +840,126 @@
 .delete-confirm-btn:hover {
   background: #bd2635 !important;
 }
+
+/* USERS PAGE */
+
+.equipment-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-matricule {
+  font-family: monospace;
+  letter-spacing: 0.5px;
+}
+
+.user-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #eaf0ff;
+  color: #4779e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.user-role-badge,
+.user-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.user-role-badge.admin {
+  background: #f0eaff;
+  color: #7544c8;
+}
+
+.user-role-badge.technician {
+  background: #eaf2ff;
+  color: #3973c9;
+}
+
+.user-status-badge.active {
+  background: #e7f8ef;
+  color: #18834c;
+}
+
+.user-status-badge.inactive {
+  background: #fff0f0;
+  color: #c44848;
+}
+
+.user-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.user-action-deactivate {
+  color: #d14b4b !important;
+}
+
+.user-action-activate {
+  color: #18834c !important;
+}
+
+.user-password-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.user-password-input input {
+  width: 100%;
+  padding-right: 42px;
+}
+
+.user-password-input button {
+  position: absolute;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: #718096;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equipment-form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.equipment-heading-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .equipment-heading-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .equipment-heading-actions button {
+    flex: 1;
+  }
+}
